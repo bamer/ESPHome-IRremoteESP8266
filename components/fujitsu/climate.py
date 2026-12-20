@@ -2,7 +2,9 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import climate_ir
 from esphome.components import ir_remote_base
-from esphome.const import CONF_MODEL
+from esphome.const import CONF_MODEL, CONF_DEBOUNCE
+
+CONF_HORIZONTAL_SWING = "horizontal_swing"
 
 AUTO_LOAD = ["climate_ir", "ir_remote_base"]
 
@@ -22,6 +24,8 @@ MODELS = {
 CONFIG_SCHEMA = climate_ir.climate_ir_with_receiver_schema(FujitsuClimate).extend(
     {
         cv.Required(CONF_MODEL): cv.enum(MODELS),
+        cv.Optional(CONF_HORIZONTAL_SWING): cv.boolean,
+        cv.Optional(CONF_DEBOUNCE): cv.positive_time_period_milliseconds
     }
 )
 
@@ -31,3 +35,7 @@ async def to_code(config):
 
     var = await climate_ir.new_climate_ir(config)
     cg.add(var.set_model(config[CONF_MODEL]))
+    if CONF_HORIZONTAL_SWING in config:
+        cg.add(var.set_horizontal_swing_supported(config[CONF_HORIZONTAL_SWING]))
+    if CONF_DEBOUNCE in config:
+        cg.add(var.set_debounce(config[CONF_DEBOUNCE]))

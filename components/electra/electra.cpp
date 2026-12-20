@@ -1,9 +1,3 @@
-#define _IR_ENABLE_DEFAULT_ false
-#define SEND_ELECTRA_AC true
-#define DECODE_ELECTRA_AC false
-
-#include "esphome.h"
-#include "ir_Electra.h"
 #include "electra.h"
 
 namespace esphome
@@ -29,7 +23,7 @@ namespace esphome
         void ElectraClimate::transmit_state()
         {
             this->apply_state();
-            this->send();
+            this->send_debounced();
         }
 
         void ElectraClimate::send()
@@ -37,7 +31,6 @@ namespace esphome
             uint8_t *message = this->ac_.getRaw();
 
             sendGeneric(
-                this->transmitter_,
                 kElectraAcHdrMark, kElectraAcHdrSpace,
                 kElectraAcBitMark, kElectraAcOneSpace,
                 kElectraAcBitMark, kElectraAcZeroSpace,

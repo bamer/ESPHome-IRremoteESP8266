@@ -1,9 +1,3 @@
-#define _IR_ENABLE_DEFAULT_ false
-#define SEND_FUJITSU_AC264 true
-#define DECODE_FUJITSU_AC264 false
-
-#include "esphome.h"
-#include "ir_Fujitsu.h"
 #include "fujitsu_264.h"
 
 namespace esphome
@@ -43,7 +37,7 @@ namespace esphome
         void Fujitsu264Climate::transmit_state()
         {
             this->apply_state();
-            this->send();
+            this->send_debounced();
         }
 
         void Fujitsu264Climate::send()
@@ -52,7 +46,6 @@ namespace esphome
             uint8_t length = this->ac_.getStateLength();
 
             sendGeneric(
-                this->transmitter_,
                 kFujitsuAcHdrMark, kFujitsuAcHdrSpace,
                 kFujitsuAcBitMark, kFujitsuAcOneSpace,
                 kFujitsuAcBitMark, kFujitsuAcZeroSpace,

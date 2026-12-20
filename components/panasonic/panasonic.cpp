@@ -1,9 +1,3 @@
-#define _IR_ENABLE_DEFAULT_ false
-#define SEND_PANASONIC_AC true
-#define DECODE_PANASONIC_AC false
-
-#include "esphome.h"
-#include "ir_Panasonic.h"
 #include "panasonic.h"
 
 namespace esphome
@@ -47,11 +41,14 @@ namespace esphome
         void PanasonicClimate::transmit_state()
         {
             this->apply_state();
+            this->send_debounced();
+        }
 
+        void PanasonicClimate::send()
+        {
             uint8_t *message = this->ac_.getRaw();
 
             sendGeneric(
-                this->transmitter_,
                 kPanasonicHdrMark, kPanasonicHdrSpace,
                 kPanasonicBitMark, kPanasonicOneSpace,
                 kPanasonicBitMark, kPanasonicZeroSpace,
@@ -60,7 +57,6 @@ namespace esphome
                 kPanasonicFreq
             );
             sendGeneric(
-                this->transmitter_,
                 kPanasonicHdrMark, kPanasonicHdrSpace,
                 kPanasonicBitMark, kPanasonicOneSpace,
                 kPanasonicBitMark, kPanasonicZeroSpace,
